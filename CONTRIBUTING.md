@@ -92,7 +92,9 @@ pnpm changeset
 
 ## 依存パッケージの更新
 
-依存パッケージの更新状況を確認するには、以下を実行してください:
+依存パッケージは Dependabot が更新のプルリクエストを作ります（設定は `.github/dependabot.yml`）。patch / minor の更新は `.github/workflows/dependabot-auto-merge.yml` が自動でマージします。CI では検査を行わないため、自動マージされた更新は `pnpm verify:full` を通っていません。メジャー更新と `v1` ブランチ向けの更新は自動マージされないので、チェックアウトして `pnpm verify:full` を通してからマージしてください。
+
+手元で更新状況を確認するには、以下を実行してください:
 
 ```sh
 npx npm-check-updates
