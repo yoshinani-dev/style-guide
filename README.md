@@ -345,7 +345,7 @@ vitest の in-source testing（`import.meta.vitest`）を使う場合は、`type
 
 ### TypeScript のバージョンについて
 
-- TypeScript 5 / 6 / 7（ネイティブ実装）をサポートしています。各共有設定がすべてのバージョンで有効であることを CI で検証しています。
+- TypeScript 5 / 6 / 7（ネイティブ実装）をサポートしています。各共有設定がすべてのバージョンで有効であることを `pnpm verify:ts-versions` で検証しています。
 - 型情報を使う lint は `oxlint-tsgolint`（typescript-go を内蔵）で動くため、プロジェクトに入れた TypeScript のバージョンには依存しません。
 
 ## commitlint
