@@ -27,7 +27,7 @@ pnpm test       # dist/ をビルドしてから、tests/fixtures/ に oxlint �
 pnpm test:tsconfig  # 共有 tsconfig で tests/fixtures/typescript/ をコンパイルする
 ```
 
-- CI では、共有 tsconfig を TypeScript 6 / 7 でも検証します。手元で試す場合は `pnpm --package=typescript@7 dlx node tests/tsconfig.ts` を実行してください。
+- 共有 tsconfig を TypeScript 6 / 7 でも検証するには `pnpm verify:ts-versions` を実行してください。`typescript/*.json` やそのテストを変えたときに実行します。
 
 - `pnpm check:fix` でフォーマットと lint の自動修正ができます。
 - ルールを追加・変更したときは、`tests/fixtures/<設定名>/src/` に違反するコードと正常なコードを置き、`tests/oxlint.test.ts` に期待する検出結果を書いてください。

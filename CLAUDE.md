@@ -15,11 +15,11 @@ pnpm check          # vp check — format + lint + type check (tsgolint) (CI)
 pnpm check:fix      # vp check --fix
 pnpm build          # vp pack — build src/ into dist/ (also runs on prepack)
 pnpm test           # vp pack && vp test — runs oxlint against tests/fixtures/* using dist/ (CI)
-pnpm test:tsconfig  # compile tests/fixtures/typescript/* with the shared tsconfigs (CI also runs it on TS 6 and 7)
+pnpm test:tsconfig  # compile tests/fixtures/typescript/* with the shared tsconfigs (`pnpm verify:ts-versions` runs it on TS 6 and 7)
 pnpm changeset      # record a version bump; required for any user-facing change
 ```
 
-`pnpm check`, `pnpm test` and `pnpm test:tsconfig` together match CI (`.github/workflows/check.yml`). All repo tooling config (fmt, lint, pack, test) lives in `vite.config.ts`, which lints and formats the repo with the configs in `src/` (dogfooding). Commits are validated by a husky `commit-msg` hook running commitlint.
+`pnpm check`, `pnpm test` and `pnpm test:tsconfig` together are `pnpm verify` (run locally by the pre-push hook; there is no CI check workflow). All repo tooling config (fmt, lint, pack, test) lives in `vite.config.ts`, which lints and formats the repo with the configs in `src/` (dogfooding). Commits are validated by a husky `commit-msg` hook running commitlint.
 
 ## How configs are exposed
 
@@ -33,7 +33,7 @@ pnpm changeset      # record a version bump; required for any user-facing change
 - `library.ts` — `base` + node globals.
 - `react-library.ts` — `base` + `rules/react.ts` + browser/service-worker globals.
 - `next.ts` — `base` + `rules/react.ts` + every rule of oxlint's `nextjs` plugin as `error`. oxlint has no per-plugin presets; all `nextjs` rules are in the `correctness` category, so adding the plugin on top of base's `correctness: "error"` enables them. A test compares `oxlint --rules` with `oxlint --print-config` and fails if any `nextjs/*` rule is not `deny` (e.g. a future rule in another category), App Router overrides (special files need a default export; image-generation files may use `<img>`), browser + node globals.
-- `*-effect.ts` (`base-effect`, `library-effect`, `react-library-effect`, `next-effect`) — the matching entry point + `rules/effect.ts`, which pulls in `@effect/tsgo`'s `recommended` oxlint preset (Effect v4 only) and turns off `effecttsgo/unstable-api-usage` in test files. `effecttsgo` is not a stock oxlint plugin: it only loads under an Effect-patched oxlint (`effect-tsgo patch --oxlint --no-typescript`) or via `effect-tsgo oxlint`, so the tests run the Effect fixtures through that wrapper. `@effect/tsgo` pins the oxlint / oxlint-tsgolint versions it supports — keep them in step (dependabot groups them).
+- `*-effect.ts` (`base-effect`, `library-effect`, `react-library-effect`, `next-effect`) — the matching entry point + `rules/effect.ts`, which pulls in `@effect/tsgo`'s `recommended` oxlint preset (Effect v4 only) and turns off `effecttsgo/unstable-api-usage` in test files. `effecttsgo` is not a stock oxlint plugin: it only loads under an Effect-patched oxlint (`effect-tsgo patch --oxlint --no-typescript`) or via `effect-tsgo oxlint`, so the tests run the Effect fixtures through that wrapper. `@effect/tsgo` pins the oxlint / oxlint-tsgolint versions it supports — keep them in step (update them together in the monthly `pnpm update`).
 - `rules/react.ts` — React rule block (oxlint's `react` plugin includes the react-hooks rules), shared by `react-library.ts` and `next.ts`.
 - `rules/restricted-imports.ts` — the banned-library lists, exported so consumers can extend them (oxlint replaces rule options instead of merging).
 - `plugins/yoshinani.ts` — a local JS plugin for rules oxlint lacks: `yoshinani/require-description` (covers both `eslint-disable` and `oxlint-disable`) and `yoshinani/no-enum`. `base.ts` references it by absolute path (keeping the importing module's extension, so it points at `.ts` in `src/` and `.mjs` in `dist/`) so it resolves when extended from a consumer's config.
@@ -47,7 +47,7 @@ Type-aware rules run through `oxlint-tsgolint` (typescript-go), so consumers nee
 ## Other configs
 
 - **oxfmt** (`src/oxfmt/index.ts`) — formatter config object: no semicolons, double quotes, printWidth 80, import sorting (`sortImports` groups: builtin → external → `@repo/**` → alias → relative), Tailwind class sorting, Markdown excluded. oxfmt has no `extends`, so consumers spread it into their own `oxfmt.config.ts` (only `.ts` / `.oxfmtrc.json` are auto-discovered) or into the `fmt` block of a Vite+ `vite.config.ts`. The repo's own `vite.config.ts` spreads `src/oxfmt/index.ts` unchanged except for repo-specific `ignorePatterns`.
-- **TypeScript** (`typescript/base.json` + `next.json`, `react-library.json`, and `effect.json` / `next-effect.json` / `react-library-effect.json`) — strict, `noUncheckedIndexedAccess`, NodeNext base, `"types": []` (TypeScript 7's default, made explicit so TS 5 / 6 / 7 behave the same; the variants inherit it — `next.json` no longer adds `vitest/importMeta`, since that broke projects without vitest); variants override module/jsx. Supported on TypeScript 5 / 6 / 7: `tests/tsconfig.ts` compiles `tests/fixtures/typescript/*` (with `@ts-expect-error` lines proving `types: []` and `exactOptionalPropertyTypes` take effect) and CI runs it on each major via `pnpm --package=typescript@N dlx node tests/tsconfig.ts`. The `-effect` variants add the `@effect/language-service` plugin (diagnostics off; oxlint reports them) and `exactOptionalPropertyTypes`. `compilerOptions.plugins` is replaced, not merged, on `extends`, so `next-effect.json` re-lists the `next` plugin.
+- **TypeScript** (`typescript/base.json` + `next.json`, `react-library.json`, and `effect.json` / `next-effect.json` / `react-library-effect.json`) — strict, `noUncheckedIndexedAccess`, NodeNext base, `"types": []` (TypeScript 7's default, made explicit so TS 5 / 6 / 7 behave the same; the variants inherit it — `next.json` no longer adds `vitest/importMeta`, since that broke projects without vitest); variants override module/jsx. Supported on TypeScript 5 / 6 / 7: `tests/tsconfig.ts` compiles `tests/fixtures/typescript/*` (with `@ts-expect-error` lines proving `types: []` and `exactOptionalPropertyTypes` take effect) and `pnpm verify:ts-versions` runs it on TS 6 and 7 via `pnpm --package=typescript@N dlx node tests/tsconfig.ts`. The `-effect` variants add the `@effect/language-service` plugin (diagnostics off; oxlint reports them) and `exactOptionalPropertyTypes`. `compilerOptions.plugins` is replaced, not merged, on `extends`, so `next-effect.json` re-lists the `next` plugin.
 - **commitlint** (`src/commitlint/index.ts`) — conventional commits with a **restricted** `type-enum`: only `build`, `docs`, `feat`, `fix`, `refactor`, `test`, `release` (`release` is reserved for automated releases).
 
 ## Vite+ and tool versions
@@ -63,7 +63,8 @@ Versioning is via **Changesets**. Any change affecting consumers needs `pnpm cha
 GitHub Actions では検査を実行しない。検査はすべてローカルで行う（正本: [CI_POLICY.md](https://github.com/yoshinani-dev/.github/blob/main/CI_POLICY.md)）。
 
 - `pnpm verify`: `git push` のたびに pre-push フックで自動実行される。失敗すると push できない。中身: `pnpm run check && pnpm run test:tsconfig && pnpm run test`
-- `pnpm verify:full`: PR をマージする前に必ず実行し、結果を PR の「テスト項目」に書く。中身: `pnpm run verify && pnpm --package=typescript@6 dlx node tests/tsconfig.ts && pnpm --package=typescript@7 dlx node tests/tsconfig.ts && git diff --exit-code package.json`
+- `pnpm verify:full`: PR をマージする前に必ず実行し、結果を PR の「テスト項目」に書く。中身: `pnpm run verify && git diff --exit-code package.json`（ビルド `vp pack` は `pnpm run test` の中で1回走る）
+- `pnpm verify:ts-versions`: 共有 tsconfig を TypeScript 6 / 7 でもコンパイルする（`pnpm dlx` で各版を取ってくる）。毎回は流さず、`typescript/*.json`・`tests/fixtures/typescript/**`・`tests/tsconfig.ts` を変えたときと、TypeScript を上げたときだけ流して PR の「テスト項目」に書く（2026-12-10 から）
 - フックが動かないときは `pnpm install` を一度実行する（`prepare` で有効になる）
 - `git push --no-verify` は緊急時だけ。使ったら PR に理由を書く
 - 依存パッケージは月1回ローカルで更新する（`pnpm update` → `pnpm verify:full`）。Dependabot のバージョン更新は使わない（脆弱性アラートだけ有効）

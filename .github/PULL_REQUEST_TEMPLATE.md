@@ -5,6 +5,7 @@
 ## テスト項目
 
 - [ ] ローカルで `pnpm verify:full` が通った（CI では検査しない）
+- [ ] 共有 tsconfig を変えた場合は `pnpm verify:ts-versions` が通った（変えていなければ消す）
 - [x] xxxxxx
 
 ## レビューに関して
