@@ -284,14 +284,15 @@ Effect のルール（`effecttsgo` プラグイン）は oxlint 標準ではな�
 
 注意点：
 
-- `@effect/tsgo` が対応している oxlint / oxlint-tsgolint のバージョンは決まっています（`@effect/tsgo` 0.63.0 では oxlint 1.88.0〜1.90.0、oxlint-tsgolint 7.0.2004〜7.0.2005）。oxlint だけを先に上げず、`@effect/tsgo` と揃えて更新してください。
+- `@effect/tsgo` が対応している oxlint / oxlint-tsgolint のバージョンは決まっています（`@effect/tsgo` 0.64.1 では oxlint 1.88.0〜1.90.0、oxlint-tsgolint 7.0.2004〜7.0.2005）。oxlint だけを先に上げず、`@effect/tsgo` と揃えて更新してください。
 - `@effect/vitest` の `it` などに対する `effecttsgo/unstable-api-usage` は、テストファイル（`*.test.*` / `*.spec.*`）では無効にしています。
 - Promise の await し忘れは引き続き `no-floating-promises` が、Effect の実行し忘れは `effecttsgo/floating-effect` が検出します。
 
-TypeScript の Effect あり版（`typescript/effect` など）では、次の 2 点が追加されます。
+TypeScript の Effect あり版（`typescript/effect` など）では、次の 3 点が追加されます。
 
 - `compilerOptions.plugins` に `{ "name": "@effect/language-service", "diagnostics": false }` を追加します。診断は oxlint 側で出すため、エディターで二重に表示されないよう LSP 側の診断は切っています。
-- エディターで Effect の LSP を TypeScript 7 と一緒に使う場合は、`effect-tsgo patch --typescript` で TypeScript 本体にパッチを当てる必要があります。対応している TypeScript のバージョンは `@effect/tsgo` によって決まっています（0.63.0 では 7.1 系のみ）。oxlint の Effect ルールは TypeScript のバージョンに関係なく動きます。
+- エディターで Effect の LSP を TypeScript 7 と一緒に使う場合は、`effect-tsgo patch --typescript` で TypeScript 本体にパッチを当てる必要があります。対応している TypeScript のバージョンは `@effect/tsgo` によって決まっています（0.64.1 では 7.1 系のみ）。oxlint の Effect ルールは TypeScript のバージョンに関係なく動きます。
+- 同じプラグインの `brandedSchemaClasses` を `["Class", "Error", "Opaque"]` にします。`effecttsgo/schema-class-missing-brand` は、`_tag` で区別できない `Schema.Class` / `Schema.Error` / `Schema.Opaque` だけにブランドを求め、`Schema.TaggedClass` / `Schema.TaggedError` は対象にしません。oxlint もこの指定を `tsconfig.json` から読むので、Effect あり版の tsconfig を `extends` してください。`compilerOptions.plugins` を自分で書くと置き換わるため、その場合はこの指定も書きます。
 - `exactOptionalPropertyTypes: true` を有効にします。Effect Schema の型が正確になります。ライブラリの型と相性が悪い場合は、プロジェクト側の `tsconfig.json` で `false` に上書きしてください。
 
 ```json

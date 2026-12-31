@@ -4,7 +4,11 @@
   "compilerOptions": {
     "plugins": [
       { "name": "next" },
-      { "name": "@effect/language-service", "diagnostics": false }
+      {
+        "name": "@effect/language-service",
+        "diagnostics": false,
+        "brandedSchemaClasses": ["Class", "Error", "Opaque"]
+      }
     ],
     "exactOptionalPropertyTypes": true
   }
