@@ -19,7 +19,7 @@ pnpm test:tsconfig  # compile tests/fixtures/typescript/* with the shared tsconf
 pnpm changeset      # record a version bump; required for any user-facing change
 ```
 
-`pnpm check`, `pnpm test` and `pnpm test:tsconfig` together are `pnpm verify` (run locally by the pre-push hook; there is no CI check workflow). All repo tooling config (fmt, lint, pack, test) lives in `vite.config.ts`, which lints and formats the repo with the configs in `src/` (dogfooding). Commits are validated by a husky `commit-msg` hook running commitlint.
+`pnpm check`, `pnpm test` and `pnpm test:tsconfig` together are `pnpm verify` (run locally by the pre-push hook; the only CI check workflow is `actions-lock.yml`, see below). All repo tooling config (fmt, lint, pack, test) lives in `vite.config.ts`, which lints and formats the repo with the configs in `src/` (dogfooding). Commits are validated by a husky `commit-msg` hook running commitlint.
 
 ## How configs are exposed
 
@@ -71,3 +71,4 @@ GitHub Actions では検査を実行しない。検査はすべてローカル�
 - 依存パッケージは Dependabot のバージョン更新で上げる（`.github/dependabot.yml`）。patch / minor の PR は `.github/workflows/dependabot-auto-merge.yml` が自動でマージする。CI では検査しないので、このマージは `pnpm verify:full` を通らない。メジャー更新と `v1` 向けの PR は自動マージされないので、チェックアウトして `pnpm verify:full` を通してからマージする（2026-12-10 から。CI_POLICY.md の「Dependabot のバージョン更新は使わない」に対する、このリポジトリだけの例外）
 - 自動マージされた更新で main が壊れていないか、月1回ローカルで `pnpm verify:full` を流して確かめる
 - Actions に検査用のワークフローを追加しない（置いてよいのは PR の自動ラベル付け・デプロイ・リリースと、Dependabot の自動マージだけ）
+- `.github/workflows/actions.lock` は、使うアクションをコミットの SHA に固定する生成ファイル。`uses:` を変えたら `gh actions-lock`（`gh extension install github/gh-actions-lock`）を実行し、一緒にコミットする。ワークフローを変えたときだけ `actions-lock.yml` が `gh actions-lock --verify` で確かめる。Dependabot の PR はローカルの検査を通らずに自動でマージされるため、CI_POLICY.md の「検査用のワークフローを追加しない」に対する、このリポジトリだけの例外とする（公開リポジトリなので Actions の使用時間は課金されない。2027-01-01 から）
