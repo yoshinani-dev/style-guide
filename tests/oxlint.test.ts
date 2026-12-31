@@ -386,6 +386,15 @@ describe("library-effect", () => {
     )
   })
 
+  it("_tag を持たない Schema のクラスだけにブランドを求める", () => {
+    // 対象は typescript/effect.json の brandedSchemaClasses で決まる
+    const code = "effecttsgo(schema-class-missing-brand)"
+    const count = (file: string) =>
+      (results.get(file) ?? []).filter((d) => d.code === code).length
+    expect(count("untagged-schema-classes.ts")).toBe(3)
+    expect(results.get("tagged-schema-classes.ts") ?? []).toEqual([])
+  })
+
   it("Effect.gen を使う正常なコードでは何も検出されない", () => {
     expect(results.get("clean.ts") ?? []).toEqual([])
   })
