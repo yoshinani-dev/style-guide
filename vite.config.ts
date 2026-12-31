@@ -2,6 +2,7 @@ import { defineConfig } from "vite-plus"
 
 import fmt from "./src/oxfmt"
 import library from "./src/oxlint/library"
+import vitePlus from "./src/oxlint/rules/vite-plus"
 
 // このリポジトリ自身も、配布する設定（src/）でフォーマット・lint する
 export default defineConfig({
@@ -18,6 +19,7 @@ export default defineConfig({
     // テスト用の fixture は、わざと違反を含むため除外する
     ignorePatterns: ["dist/**", "tests/fixtures/**"],
     options: { typeAware: true, typeCheck: true },
+    overrides: [vitePlus],
   },
   pack: {
     entry: ["src/**/*.ts"],

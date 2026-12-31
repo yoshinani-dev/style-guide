@@ -73,6 +73,15 @@ export default defineConfig({
 - `vp check` で、フォーマット・lint・型チェックをまとめて実行できます（`typeCheck: true` のとき）。
 - 利用できる oxlint の設定は [oxlint](#oxlint) の節と同じです。Effect あり版を使う場合は [Effect-TS](#effect-ts) の節も参照してください。
 - Vite+ 1.4.0 以上に対応しています。Vite+ が同梱する oxlint / oxfmt のバージョンで動作を確認しています。
+- `vite` / `vitest` を直接 import せず、Vite+ に同梱されたものを使うようにするには、`oxlint/rules/vite-plus` を `overrides` に追加します。
+
+  ```ts
+  import vitePlus from "@yoshinani/style-guide/oxlint/rules/vite-plus"
+
+  // lint ブロックの中
+  overrides: [vitePlus],
+  ```
+
 - Vite+ は `oxlint.config.ts` / `oxfmt.config.ts` との併用を推奨していません。Vite+ を使う場合は `vite.config.ts` にまとめてください。
 
 ## oxfmt
@@ -208,29 +217,24 @@ console.log(result)
 
 ### 禁止ライブラリを追加する
 
-oxlint のルールオプションはマージされず置き換わります。`no-restricted-imports` に禁止ライブラリを追加するときは、共有の一覧を展開してから追加してください。
+oxlint のルールオプションはマージされず置き換わります。`no-restricted-imports` に禁止ライブラリを追加するときは、共有の一覧も含めて返す `restrictImports` を使ってください。`overrides` の中でも同じように使えます。
 
 ```ts
 import { defineConfig } from "oxlint"
 import library from "@yoshinani/style-guide/oxlint/library"
-import {
-  restrictedImportPaths,
-  restrictedImportPatterns,
-} from "@yoshinani/style-guide/oxlint/rules/restricted-imports"
+import { restrictImports } from "@yoshinani/style-guide/oxlint/rules/restricted-imports"
 
 export default defineConfig({
   extends: [library],
   rules: {
-    "no-restricted-imports": [
-      "warn",
-      {
-        paths: [
-          ...restrictedImportPaths,
-          { name: "pino", message: "Effect の Logger を使ってください。" },
-        ],
-        patterns: restrictedImportPatterns,
-      },
-    ],
+    "no-restricted-imports": restrictImports({
+      paths: [
+        { name: "pino", message: "Effect の Logger を使ってください。" },
+      ],
+      patterns: [
+        { group: ["@prisma/*"], message: "Drizzle ORM を使ってください。" },
+      ],
+    }),
   },
 })
 ```

@@ -3,10 +3,7 @@ import { fileURLToPath } from "node:url"
 
 import type { OxlintConfig } from "oxlint"
 
-import {
-  restrictedImportPaths,
-  restrictedImportPatterns,
-} from "./rules/restricted-imports"
+import { restrictImports } from "./rules/restricted-imports"
 
 // ソース（.ts）とビルド後（.mjs）のどちらから読み込まれても、同じ拡張子のプラグインを指す
 const extension = path.extname(fileURLToPath(import.meta.url))
@@ -155,13 +152,7 @@ const config: OxlintConfig = {
     // [process.envの乱用禁止](https://www.notion.so/yoshinani-note/process-env-1dff5577f58381f4ba04f06cac13d334)
     "node/no-process-env": "error",
     // [インポートを制限](https://www.notion.so/yoshinani-note/1dff5577f58381a7bd81ef0805696e2b)
-    "no-restricted-imports": [
-      "warn",
-      {
-        paths: restrictedImportPaths,
-        patterns: restrictedImportPatterns,
-      },
-    ],
+    "no-restricted-imports": restrictImports(),
     // oxfmt は同じモジュールからの import を統合しないため、lint で検出する
     "import/no-duplicates": "error",
   },

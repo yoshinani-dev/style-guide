@@ -245,6 +245,34 @@ describe("base", () => {
   )
 })
 
+describe("restrictImports と vite-plus の override", () => {
+  let results: Map<string, Diagnostic[]>
+
+  beforeAll(async () => {
+    results = await lintFixtures("overrides")
+  })
+
+  it.each([
+    ["shared-path.ts", "eslint(no-restricted-imports)", "warning"],
+    ["shared-pattern.ts", "eslint(no-restricted-imports)", "warning"],
+    ["added-path.ts", "eslint(no-restricted-imports)", "warning"],
+    ["added-pattern.ts", "eslint(no-restricted-imports)", "warning"],
+    ["added-import-name.ts", "eslint(no-restricted-imports)", "warning"],
+    ["vitest-import.ts", "vite-plus(prefer-vite-plus-imports)", "error"],
+  ])("%s で %s が %s になる", (file, code, severity) => {
+    expect(results.get(file) ?? []).toContainEqual(
+      expect.objectContaining({ code, severity }),
+    )
+  })
+
+  it.each(["other-import-name.ts", "vite-plus-import.ts"])(
+    "%s では何も検出されない",
+    (file) => {
+      expect(results.get(file) ?? []).toEqual([])
+    },
+  )
+})
+
 describe("library", () => {
   it("正常なコードでは何も検出されない", async () => {
     const results = await lintFixtures("library")

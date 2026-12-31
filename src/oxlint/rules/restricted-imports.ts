@@ -1,12 +1,14 @@
 // [インポートを制限](https://www.notion.so/yoshinani-note/1dff5577f58381a7bd81ef0805696e2b)
 //
 // oxlint のルールオプションはマージされず置き換わるため、利用者が禁止ライブラリを
-// 追加するときは、この配列を展開してから追加する。
+// 追加するときは、共有の一覧も含めて返す restrictImports を使う。
 
 const VALIDATION_MESSAGE = "Effect Schema または valibot を使用してください。"
 
 export interface RestrictedImportPath {
   name: string
+  /** 指定すると、この名前の import だけを禁止する */
+  importNames?: string[]
   message: string
 }
 
@@ -120,3 +122,26 @@ export const restrictedImportPatterns: RestrictedImportPattern[] = [
     message: "remedaを使用してください。",
   },
 ]
+
+/**
+ * `no-restricted-imports` の設定を返す。共有の一覧に、渡した禁止ライブラリを追加する。
+ * 重要度は共有設定と同じ `warn`。
+ */
+export function restrictImports({
+  paths = [],
+  patterns = [],
+}: {
+  paths?: RestrictedImportPath[]
+  patterns?: RestrictedImportPattern[]
+} = {}): [
+  "warn",
+  { paths: RestrictedImportPath[]; patterns: RestrictedImportPattern[] },
+] {
+  return [
+    "warn",
+    {
+      paths: [...restrictedImportPaths, ...paths],
+      patterns: [...restrictedImportPatterns, ...patterns],
+    },
+  ]
+}
