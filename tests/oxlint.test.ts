@@ -31,6 +31,7 @@ const execOptions = { cwd: root, env: childEnv }
 
 interface Diagnostic {
   code: string
+  message: string
   severity: string
   filename: string
 }
@@ -237,7 +238,7 @@ describe("base", () => {
     )
   })
 
-  it.each(["clean.ts", "env.ts", "described-directive.ts"])(
+  it.each(["clean.ts", "env.ts", "deploy.config.ts", "described-directive.ts"])(
     "%s では何も検出されない",
     (file) => {
       expect(results.get(file) ?? []).toEqual([])
@@ -271,6 +272,43 @@ describe("restrictImports と vite-plus の override", () => {
       expect(results.get(file) ?? []).toEqual([])
     },
   )
+})
+
+describe("no-effect-run", () => {
+  let results: Map<string, Diagnostic[]>
+
+  beforeAll(async () => {
+    results = await lintFixtures("no-effect-run")
+  })
+
+  it("共有設定では有効にしていない", () => {
+    for (const config of [base, baseEffect, libraryEffect, nextEffect]) {
+      expect(config.rules).not.toHaveProperty("yoshinani/no-effect-run")
+    }
+  })
+
+  it.each([
+    ["run.ts", 4],
+    ["runtime.ts", 1],
+    ["alias.ts", 2],
+    ["namespace.ts", 3],
+    ["subpath.ts", 3],
+  ])("%s の %i 件が error になる", (file, count) => {
+    const diagnostics = (results.get(file) ?? []).filter(
+      ({ code }) => code === "yoshinani(no-effect-run)",
+    )
+    expect(diagnostics).toHaveLength(count)
+    expect(diagnostics.every(({ severity }) => severity === "error")).toBe(true)
+  })
+
+  it("オプションの文を表示する", () => {
+    expect(results.get("runtime.ts")?.[0]?.message).toBe("runtime の案内")
+    expect(results.get("run.ts")?.[0]?.message).toBe("実行の案内")
+  })
+
+  it.each(["allowed.ts", "excluded.ts"])("%s では何も検出されない", (file) => {
+    expect(results.get(file) ?? []).toEqual([])
+  })
 })
 
 describe("library", () => {

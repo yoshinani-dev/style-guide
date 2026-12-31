@@ -82,6 +82,10 @@ export default defineConfig({
   overrides: [vitePlus],
   ```
 
+- Vite+ 一式（`vite-plus`、catalog の別名で指定した `vite`、`vitest`、Effect を使う場合は `@effect/tsgo`）は、まとめて更新してください。
+  - `vite-plus` は oxlint などを固定の版で同梱し、`@effect/tsgo` は対応する oxlint の版が決まっています。片方だけを上げると、Effect のルールが動かなくなることがあります。対応する版は `@effect/tsgo` の README の表で確かめてください。
+  - `vite: npm:@voidzero-dev/vite-plus-core@...` のように別名で指定した `vite` は、Dependabot が更新せず、古い版のまま残ることがあります。この 4 つを Dependabot の `ignore` に入れ、手動で揃えて上げるのが確実です。
+
 - Vite+ は `oxlint.config.ts` / `oxfmt.config.ts` との併用を推奨していません。Vite+ を使う場合は `vite.config.ts` にまとめてください。
 
 ## oxfmt
@@ -281,6 +285,31 @@ Effect のルール（`effecttsgo` プラグイン）は oxlint 標準ではな�
     "lint": "effect-tsgo oxlint --type-aware"
   }
   ```
+
+#### Effect の実行場所を限定する
+
+`yoshinani/no-effect-run` は、`Effect.runPromise` などの実行と `ManagedRuntime.make` を禁止します。実行してよい場所はプロジェクトごとに違うため、共有設定では有効にしていません。`overrides` で、許可する場所を除いて有効にしてください。
+
+```ts
+overrides: [
+  {
+    files: ["**/*.{ts,tsx}"],
+    excludeFiles: ["**/*.{test,spec}.{ts,tsx}", "src/runtime.ts"],
+    rules: {
+      "yoshinani/no-effect-run": [
+        "error",
+        // 省略できます。案内をプロジェクトに合わせるときに指定します
+        {
+          runMessage: "Effect の実行は src/runtime.ts の runtime で行ってください。",
+          runtimeMessage: "ManagedRuntime は src/runtime.ts で作ってください。",
+        },
+      ],
+    },
+  },
+],
+```
+
+`import { Effect as E }` のような別名や、`effect/Effect` からの import も検出します。作った runtime の `runtime.runPromise(...)` は対象にしません。
 
 注意点：
 
