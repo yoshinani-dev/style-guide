@@ -48,6 +48,7 @@
     "./oxlint/rules/effect": "./dist/oxlint/rules/effect.mjs",
     "./oxlint/rules/react": "./dist/oxlint/rules/react.mjs",
     "./oxlint/rules/restricted-imports": "./dist/oxlint/rules/restricted-imports.mjs",
+    "./oxlint/rules/vite-plus": "./dist/oxlint/rules/vite-plus.mjs",
     "./package.json": "./package.json",
     "./typescript": "./typescript/base.json",
     "./typescript/*": "./typescript/*.json"
