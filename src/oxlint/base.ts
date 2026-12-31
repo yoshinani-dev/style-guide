@@ -161,6 +161,8 @@ const config: OxlintConfig = {
       files: ["**/*.config.{js,mjs,cjs,ts,mts,cts}"],
       rules: {
         "import/prefer-default-export": ["error", { target: "any" }],
+        // ビルドやデプロイの設定は、実行環境の環境変数を直接読むことがある
+        "node/no-process-env": "off",
       },
     },
     {
