@@ -243,6 +243,12 @@ export default defineConfig({
 })
 ```
 
+共有の一覧から一部を外すときは、`allow` に指定します。
+
+```ts
+"no-restricted-imports": restrictImports({ allow: ["axios", "@mui/*"] }),
+```
+
 ### Effect-TS
 
 [Effect](https://effect.website/)（v4）を使うプロジェクトでは、各設定の Effect あり版を使います。Effect 公式の oxlint 連携（`@effect/tsgo`）の recommended プリセットが追加されます。Effect v3 は対象外です。
@@ -316,6 +322,29 @@ overrides: [
 - `@effect/tsgo` が対応している oxlint / oxlint-tsgolint のバージョンは決まっています（`@effect/tsgo` 0.64.1 では oxlint 1.88.0〜1.90.0、oxlint-tsgolint 7.0.2004〜7.0.2005）。oxlint だけを先に上げず、`@effect/tsgo` と揃えて更新してください。
 - `@effect/vitest` の `it` などに対する `effecttsgo/unstable-api-usage` は、テストファイル（`*.test.*` / `*.spec.*`）では無効にしています。
 - Promise の await し忘れは引き続き `no-floating-promises` が、Effect の実行し忘れは `effecttsgo/floating-effect` が検出します。
+
+#### Effect と機能が重なるライブラリ
+
+Effect あり版では、共有の禁止ライブラリに加えて次のものも禁止します（`warn`）。
+
+| ライブラリ                | 代わりに使うもの                  |
+| ------------------------- | --------------------------------- |
+| `valibot`                 | Effect Schema                     |
+| `pino` / `pino-pretty`    | Effect の Logger（`Effect.log*`） |
+| `@nakanoaas/tagged-error` | `Schema.TaggedError`              |
+
+外したいときや追加したいときは、`rules` で上書きします。`effect: true` を忘れると、上の表のものは禁止されなくなります。
+
+```ts
+rules: {
+  // 一部だけ外す（ほかのライブラリは paths / patterns で追加できます）
+  "no-restricted-imports": restrictImports({ effect: true, allow: ["pino"] }),
+  // Effect 向けの追加分をすべて外す
+  // "no-restricted-imports": restrictImports(),
+},
+```
+
+#### Effect あり版の tsconfig
 
 TypeScript の Effect あり版（`typescript/effect` など）では、次の 3 点が追加されます。
 

@@ -123,25 +123,75 @@ export const restrictedImportPatterns: RestrictedImportPattern[] = [
   },
 ]
 
+const EFFECT_SCHEMA_MESSAGE = "Effect Schema を使用してください。"
+const EFFECT_LOGGER_MESSAGE =
+  "Effect の Logger（Effect.log*）を使用してください。"
+
+/** Effect 自体に同じ機能があるため、Effect あり版の設定で追加で禁止するもの */
+export const effectRestrictedImportPaths: RestrictedImportPath[] = [
+  {
+    name: "valibot",
+    message: EFFECT_SCHEMA_MESSAGE,
+  },
+  {
+    name: "pino",
+    message: EFFECT_LOGGER_MESSAGE,
+  },
+  {
+    name: "pino-pretty",
+    message: EFFECT_LOGGER_MESSAGE,
+  },
+  {
+    name: "@nakanoaas/tagged-error",
+    message: "Schema.TaggedError を使用してください。",
+  },
+]
+
 /**
  * `no-restricted-imports` の設定を返す。共有の一覧に、渡した禁止ライブラリを追加する。
  * 重要度は共有設定と同じ `warn`。
  */
 export function restrictImports({
+  effect = false,
+  allow = [],
   paths = [],
   patterns = [],
 }: {
+  /** Effect あり版の一覧を使う。Effect あり版の設定に追加するときは true にする */
+  effect?: boolean
+  /** 共有の一覧から外すもの。`name` か `group` の値で指定する */
+  allow?: string[]
   paths?: RestrictedImportPath[]
   patterns?: RestrictedImportPattern[]
 } = {}): [
   "warn",
   { paths: RestrictedImportPath[]; patterns: RestrictedImportPattern[] },
 ] {
+  const sharedPaths = effect
+    ? [
+        // Effect を使うなら valibot は勧めない
+        ...restrictedImportPaths.map((path) =>
+          path.message === VALIDATION_MESSAGE
+            ? { ...path, message: EFFECT_SCHEMA_MESSAGE }
+            : path,
+        ),
+        ...effectRestrictedImportPaths,
+      ]
+    : restrictedImportPaths
+
   return [
     "warn",
     {
-      paths: [...restrictedImportPaths, ...paths],
-      patterns: [...restrictedImportPatterns, ...patterns],
+      paths: [
+        ...sharedPaths.filter(({ name }) => !allow.includes(name)),
+        ...paths,
+      ],
+      patterns: [
+        ...restrictedImportPatterns.filter(
+          ({ group }) => !group.some((name) => allow.includes(name)),
+        ),
+        ...patterns,
+      ],
     },
   ]
 }

@@ -16,6 +16,7 @@ import nextEffect from "../src/oxlint/next-effect"
 import reactLibrary from "../src/oxlint/react-library"
 import reactLibraryEffect from "../src/oxlint/react-library-effect"
 import effect from "../src/oxlint/rules/effect"
+import { restrictImports } from "../src/oxlint/rules/restricted-imports"
 
 const execFileAsync = promisify(execFile)
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
@@ -123,12 +124,35 @@ describe("config shape", () => {
   ])(
     "%s は Effect 無し版のルールと Effect のルールを両方持つ",
     (_name, config, withoutEffect) => {
-      expect(config.rules).toMatchObject(withoutEffect.rules ?? {})
+      // no-restricted-imports だけは、Effect 向けの一覧に置き換わる
+      const { "no-restricted-imports": _restricted, ...rules } =
+        withoutEffect.rules ?? {}
+      expect(config.rules).toMatchObject(rules)
       expect(config.rules).toMatchObject(effect.rules)
       expect(config.plugins).toContain("effecttsgo")
       expect(config.overrides).toEqual(expect.arrayContaining(effect.overrides))
     },
   )
+
+  it("restrictImports の allow で、共有の一覧から外せる", () => {
+    const names = (options?: Parameters<typeof restrictImports>[0]) => {
+      const [, { paths, patterns }] = restrictImports(options)
+      return [...paths.map((p) => p.name), ...patterns.flatMap((p) => p.group)]
+    }
+    expect(names()).not.toContain("pino")
+    expect(names({ effect: true })).toEqual(
+      expect.arrayContaining(["zod", "@mui/*", "pino", "valibot"]),
+    )
+    const allowed = names({ effect: true, allow: ["pino", "@mui/*"] })
+    expect(allowed).not.toContain("pino")
+    expect(allowed).not.toContain("@mui/*")
+    expect(allowed).toContain("valibot")
+  })
+
+  it("Effect 向けの案内では valibot を勧めない", () => {
+    const [, { paths }] = restrictImports({ effect: true })
+    expect(paths.filter((p) => p.message.includes("valibot"))).toEqual([])
+  })
 
   it("Effect の unstable-api-usage はテストファイルでだけ無効になる", () => {
     expect(effect.rules["effecttsgo/unstable-api-usage"]).toBeDefined()
@@ -422,6 +446,14 @@ describe("library-effect", () => {
         severity: "error",
       }),
     )
+  })
+
+  it("Effect と機能が重なるライブラリが warning になる", () => {
+    const messages = (results.get("restricted-import.ts") ?? [])
+      .filter(({ code }) => code === "eslint(no-restricted-imports)")
+      .map(({ severity }) => severity)
+    // zod（共有の一覧）と、Effect 向けに追加した 3 つ
+    expect(messages).toEqual(["warning", "warning", "warning", "warning"])
   })
 
   it("_tag を持たない Schema のクラスだけにブランドを求める", () => {
