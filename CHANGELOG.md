@@ -1,5 +1,30 @@
 # @yoshinani/style-guide
 
+## 2.0.0-beta.1
+
+### Minor Changes
+
+- b3d555f: feat: restrict libraries that Effect covers itself in the `-effect` configs
+
+  - The `-effect` oxlint configs now also warn about `valibot`, `pino`, `pino-pretty` and `@nakanoaas/tagged-error`, and no longer suggest valibot as an alternative.
+  - To opt out, override the rule: `restrictImports({ effect: true, allow: ["pino"] })` removes single entries, and `restrictImports()` removes all of the Effect additions.
+  - If you already add your own libraries with `restrictImports` in an Effect project, pass `effect: true` to keep these.
+
+- 71d4d19: feat: ask for a brand only on Schema classes without a `_tag`
+
+  - The `-effect` tsconfigs set `brandedSchemaClasses` to `["Class", "Error", "Opaque"]`, so `effecttsgo/schema-class-missing-brand` no longer reports `Schema.TaggedClass` and `Schema.TaggedError`. If you turned the rule off for tagged errors, you can turn it on again.
+  - The minimum version of `@effect/tsgo` is now 0.64.1, the first one with this option.
+
+- 3d582cc: feat: add shared helpers for restricted imports and Vite+ projects
+
+  - `restrictImports` in `oxlint/rules/restricted-imports` returns the `no-restricted-imports` setting with your own `paths` / `patterns` added to the shared lists, so they no longer have to be spread by hand. `paths` also accept `importNames`.
+  - `oxlint/rules/vite-plus` is an optional override that reports direct imports of `vite` / `vitest` in Vite+ projects (`vite-plus/prefer-vite-plus-imports`).
+
+- 1376244: feat: add an opt-in rule for where Effects run, and allow `process.env` in config files
+
+  - `yoshinani/no-effect-run` reports `Effect.run*` and `ManagedRuntime.make`, including aliased and subpath imports. No shared config turns it on: enable it in `overrides` for the files where running an Effect is not allowed. `runMessage` / `runtimeMessage` replace the messages.
+  - `node/no-process-env` is off in `*.config.*` files. Disable comments for it there can be removed.
+
 ## 2.0.0-beta.0
 
 ### Major Changes
