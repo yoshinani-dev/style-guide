@@ -83,12 +83,16 @@ export const restrictedImportPaths: RestrictedImportPath[] = [
     message: "zustandまたはjotaiを使用してください。",
   },
   {
+    name: "resend",
+    message: "Cloudflare Email Serviceを使用してください。",
+  },
+  {
     name: "superstruct", // cspell: disable-line
     message: VALIDATION_MESSAGE,
   },
   {
     name: "typeorm",
-    message: "PrismaまたはDrizzle ORMを使用してください。",
+    message: "Drizzle ORMを使用してください。",
   },
   {
     name: "yup",
@@ -118,6 +122,11 @@ export const restrictedImportPatterns: RestrictedImportPattern[] = [
     message: "Next.jsのRoute HandlersまたはHonoを使用してください。",
   },
   {
+    // Cloudflare（Workers・D1）への対応が弱いため
+    group: ["@prisma/*"],
+    message: "Drizzle ORMを使用してください。",
+  },
+  {
     group: ["lodash/*"],
     message: "remedaを使用してください。",
   },
@@ -127,7 +136,7 @@ const EFFECT_SCHEMA_MESSAGE = "Effect Schema を使用してください。"
 const EFFECT_LOGGER_MESSAGE =
   "Effect の Logger（Effect.log*）を使用してください。"
 
-/** Effect 自体に同じ機能があるため、Effect あり版の設定で追加で禁止するもの */
+/** Effect 自体か、Effect を前提にしたライブラリに同じ機能があるため、Effect あり版の設定で追加で禁止するもの */
 export const effectRestrictedImportPaths: RestrictedImportPath[] = [
   {
     name: "valibot",
@@ -144,6 +153,10 @@ export const effectRestrictedImportPaths: RestrictedImportPath[] = [
   {
     name: "@nakanoaas/tagged-error",
     message: "Schema.TaggedError を使用してください。",
+  },
+  {
+    name: "@t3-oss/env-nextjs",
+    message: "@nakanoaas/next-effect-env を使用してください。",
   },
 ]
 
