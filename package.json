@@ -31,7 +31,7 @@
     "test:tsconfig": "node tests/tsconfig.ts",
     "verify": "pnpm run check && pnpm run test:tsconfig && pnpm run test",
     "verify:full": "pnpm run verify && git diff --exit-code package.json",
-    "verify:ts-versions": "pnpm --package=typescript@6 dlx node tests/tsconfig.ts && pnpm --package=typescript@7 dlx node tests/tsconfig.ts"
+    "verify:ts-versions": "pnpm --package=typescript@6 dlx node tests/tsconfig.ts"
   },
   "exports": {
     "./commitlint": "./dist/commitlint/index.mjs",
@@ -74,7 +74,7 @@
     "oxfmt": "0.84.0",
     "oxlint": "1.99.0",
     "tsrs": "7.1.0",
-    "typescript": "5.9.3",
+    "typescript": "7.1.2",
     "vite-plus": "1.12.0"
   },
   "peerDependencies": {
@@ -83,7 +83,7 @@
     "oxfmt": ">=0.84.0",
     "oxlint": ">=1.99.0",
     "tsrs": ">=7.1.0",
-    "typescript": "^5 || ^6 || ^7",
+    "typescript": "^6 || ^7",
     "vite-plus": ">=1.12.0"
   },
   "peerDependenciesMeta": {
