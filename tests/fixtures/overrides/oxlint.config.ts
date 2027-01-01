@@ -17,7 +17,7 @@ export default defineConfig({
         },
       ],
       patterns: [
-        { group: ["@prisma/*"], message: "Drizzle を使ってください。" },
+        { group: ["@chakra-ui/*"], message: "shadcn/ui を使ってください。" },
       ],
     }),
   },

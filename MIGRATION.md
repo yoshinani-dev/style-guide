@@ -173,6 +173,7 @@ v1 で検出されなかったものが新たに検出されることがあり�
 - **oxlint の `correctness` カテゴリのルールを `error` で有効にしています。** 明らかな誤りを検出するルールで、React Compiler 系のルール（`react/set-state-in-effect` など）も含まれます。v1 では検出されなかったものが出ることがあります。
 - **`import/no-duplicates` を追加しました。**
 - **zod などを禁止するメッセージが「Effect Schema または valibot を使用してください」に変わりました。**
+- **`@prisma/*` と `resend` を禁止しました（`warn`）。** それぞれ Drizzle ORM と Cloudflare Email Service を使ってください。使い続けるプロジェクトでは、`restrictImports` の `allow` で外せます。
 - **Next.js 向けの設定では、oxlint の `nextjs` プラグインのルールをすべて有効にしています。** v1 の `eslint/next` には Next.js 専用のルールは入っていませんでした。App Router の特殊ファイル（`page` / `layout` など）は default export が必須で、画像生成ファイル（`opengraph-image` など）では `<img>` を使えます。
 - **無効化コメントには理由が必要です。** v1 と同じく `eslint-disable` で理由のないものはエラーになり、v2 では `oxlint-disable` も対象になりました。
 

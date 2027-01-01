@@ -149,6 +149,20 @@ describe("config shape", () => {
     expect(allowed).toContain("valibot")
   })
 
+  it("Prisma と Resend は常に、t3-env は Effect あり版でだけ禁止する", () => {
+    const names = (effect: boolean) => {
+      const [, { paths, patterns }] = restrictImports({ effect })
+      return [...paths.map((p) => p.name), ...patterns.flatMap((p) => p.group)]
+    }
+    for (const effect of [false, true]) {
+      expect(names(effect)).toEqual(
+        expect.arrayContaining(["@prisma/*", "resend"]),
+      )
+    }
+    expect(names(false)).not.toContain("@t3-oss/env-nextjs")
+    expect(names(true)).toContain("@t3-oss/env-nextjs")
+  })
+
   it("Effect 向けの案内では valibot を勧めない", () => {
     const [, { paths }] = restrictImports({ effect: true })
     expect(paths.filter((p) => p.message.includes("valibot"))).toEqual([])

@@ -236,7 +236,7 @@ export default defineConfig({
         { name: "pino", message: "Effect の Logger を使ってください。" },
       ],
       patterns: [
-        { group: ["@prisma/*"], message: "Drizzle ORM を使ってください。" },
+        { group: ["@chakra-ui/*"], message: "shadcn/ui を使ってください。" },
       ],
     }),
   },
@@ -332,6 +332,7 @@ Effect あり版では、共有の禁止ライブラリに加えて次のもの�
 | `valibot`                 | Effect Schema                     |
 | `pino` / `pino-pretty`    | Effect の Logger（`Effect.log*`） |
 | `@nakanoaas/tagged-error` | `Schema.TaggedError`              |
+| `@t3-oss/env-nextjs`      | `@nakanoaas/next-effect-env`      |
 
 外したいときや追加したいときは、`rules` で上書きします。`effect: true` を忘れると、上の表のものは禁止されなくなります。
 

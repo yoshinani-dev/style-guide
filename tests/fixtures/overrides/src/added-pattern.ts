@@ -1,3 +1,3 @@
-import { PrismaClient } from "@prisma/client"
+import { Button } from "@chakra-ui/react"
 
-console.log(PrismaClient)
+console.log(Button)
