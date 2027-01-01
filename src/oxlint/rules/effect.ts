@@ -9,7 +9,7 @@ import { restrictImports } from "./restricted-imports"
  * Effect 公式の oxlint 連携（@effect/tsgo）の recommended プリセットに、
  * Effect と機能が重なるライブラリの禁止を加える。
  * effecttsgo プラグインは oxlint 標準ではないため、利用者側で
- * `effect-tsgo patch --oxlint --no-typescript` を実行するか、
+ * `effect-tsgo patch --oxlint --tsrs --no-typescript` を実行するか、
  * `effect-tsgo oxlint` 経由で oxlint を実行する必要がある。
  */
 const effect: {

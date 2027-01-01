@@ -39,6 +39,7 @@ supabase
 toza
 tsgo
 tsgolint
+tsrs
 turbopack
 turborepo
 uncollectible
