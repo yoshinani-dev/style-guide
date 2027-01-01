@@ -4,7 +4,7 @@
  * exactOptionalPropertyTypes）も確かめる。
  *
  * - `pnpm test:tsconfig`: devDependencies の TypeScript で検証する
- * - `pnpm --package=typescript@7 dlx node tests/tsconfig.ts`: 指定したバージョンで検証する
+ * - `pnpm --package=typescript@6 dlx node tests/tsconfig.ts`: 指定したバージョンで検証する
  */
 
 import { execFileSync } from "node:child_process"

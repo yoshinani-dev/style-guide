@@ -15,7 +15,7 @@ pnpm check          # vp check — format + lint + type check (tsrs) (CI)
 pnpm check:fix      # vp check --fix
 pnpm build          # vp pack — build src/ into dist/ (also runs on prepack)
 pnpm test           # vp pack && vp test — runs oxlint against tests/fixtures/* using dist/ (CI)
-pnpm test:tsconfig  # compile tests/fixtures/typescript/* with the shared tsconfigs (`pnpm verify:ts-versions` runs it on TS 6 and 7)
+pnpm test:tsconfig  # compile tests/fixtures/typescript/* with the shared tsconfigs (TS 7 from devDependencies; `pnpm verify:ts-versions` runs it on TS 6)
 pnpm changeset      # record a version bump; required for any user-facing change
 ```
 
@@ -48,7 +48,7 @@ Type-aware rules run through `tsrs` (the Rust port of the TypeScript 7 checker, 
 ## Other configs
 
 - **oxfmt** (`src/oxfmt/index.ts`) — formatter config object: no semicolons, double quotes, printWidth 80, import sorting (`sortImports` groups: builtin → external → `@repo/**` → alias → relative), Tailwind class sorting, Markdown excluded. oxfmt has no `extends`, so consumers spread it into their own `oxfmt.config.ts` (only `.ts` / `.oxfmtrc.json` are auto-discovered) or into the `fmt` block of a Vite+ `vite.config.ts`. The repo's own `vite.config.ts` spreads `src/oxfmt/index.ts` unchanged except for repo-specific `ignorePatterns`.
-- **TypeScript** (`typescript/base.json` + `next.json`, `react-library.json`, and `effect.json` / `next-effect.json` / `react-library-effect.json`) — strict, `noUncheckedIndexedAccess`, NodeNext base, `"types": []` (TypeScript 7's default, made explicit so TS 5 / 6 / 7 behave the same; the variants inherit it — `next.json` no longer adds `vitest/importMeta`, since that broke projects without vitest); variants override module/jsx. Supported on TypeScript 5 / 6 / 7: `tests/tsconfig.ts` compiles `tests/fixtures/typescript/*` (with `@ts-expect-error` lines proving `types: []` and `exactOptionalPropertyTypes` take effect) and `pnpm verify:ts-versions` runs it on TS 6 and 7 via `pnpm --package=typescript@N dlx node tests/tsconfig.ts`. The `-effect` variants add the `@effect/language-service` plugin (diagnostics off; oxlint reports them, and reads `brandedSchemaClasses` from here so that `effecttsgo/schema-class-missing-brand` skips the classes that have a `_tag`) and `exactOptionalPropertyTypes`. `compilerOptions.plugins` is replaced, not merged, on `extends`, so `next-effect.json` re-lists the `next` plugin.
+- **TypeScript** (`typescript/base.json` + `next.json`, `react-library.json`, and `effect.json` / `next-effect.json` / `react-library-effect.json`) — strict, `noUncheckedIndexedAccess`, NodeNext base, `"types": []` (the default since TypeScript 6, kept explicit; the variants inherit it — `next.json` no longer adds `vitest/importMeta`, since that broke projects without vitest); variants override module/jsx. Supported on TypeScript 6 / 7: `tests/tsconfig.ts` compiles `tests/fixtures/typescript/*` (with `@ts-expect-error` lines proving `types: []` and `exactOptionalPropertyTypes` take effect) on TS 7 (devDependencies), and `pnpm verify:ts-versions` runs it on TS 6 via `pnpm --package=typescript@6 dlx node tests/tsconfig.ts`. The `-effect` variants add the `@effect/language-service` plugin (diagnostics off; oxlint reports them, and reads `brandedSchemaClasses` from here so that `effecttsgo/schema-class-missing-brand` skips the classes that have a `_tag`) and `exactOptionalPropertyTypes`. `compilerOptions.plugins` is replaced, not merged, on `extends`, so `next-effect.json` re-lists the `next` plugin.
 - **commitlint** (`src/commitlint/index.ts`) — conventional commits with a **restricted** `type-enum`: only `build`, `docs`, `feat`, `fix`, `refactor`, `test`, `release` (`release` is reserved for automated releases).
 
 ## Vite+ and tool versions
@@ -65,7 +65,7 @@ GitHub Actions では検査を実行しない。検査はすべてローカル�
 
 - `pnpm verify`: `git push` のたびに pre-push フックで自動実行される。失敗すると push できない。中身: `pnpm run check && pnpm run test:tsconfig && pnpm run test`
 - `pnpm verify:full`: PR をマージする前に必ず実行し、結果を PR の「テスト項目」に書く。中身: `pnpm run verify && git diff --exit-code package.json`（ビルド `vp pack` は `pnpm run test` の中で1回走る）
-- `pnpm verify:ts-versions`: 共有 tsconfig を TypeScript 6 / 7 でもコンパイルする（`pnpm dlx` で各版を取ってくる）。毎回は流さず、`typescript/*.json`・`tests/fixtures/typescript/**`・`tests/tsconfig.ts` を変えたときと、TypeScript を上げたときだけ流して PR の「テスト項目」に書く（2026-12-10 から）
+- `pnpm verify:ts-versions`: 共有 tsconfig を TypeScript 6 でもコンパイルする（`pnpm dlx` で取ってくる。7 は `pnpm verify` で毎回確かめる）。毎回は流さず、`typescript/*.json`・`tests/fixtures/typescript/**`・`tests/tsconfig.ts` を変えたときと、TypeScript を上げたときだけ流して PR の「テスト項目」に書く（2026-12-10 から）
 - フックが動かないときは `pnpm install` を一度実行する（`prepare` で有効になる）
 - `git push --no-verify` は緊急時だけ。使ったら PR に理由を書く
 - 依存パッケージは Dependabot のバージョン更新で上げる（`.github/dependabot.yml`）。patch / minor の PR は `.github/workflows/dependabot-auto-merge.yml` が自動でマージする。CI では検査しないので、このマージは `pnpm verify:full` を通らない。メジャー更新と `v1` 向けの PR は自動マージされないので、チェックアウトして `pnpm verify:full` を通してからマージする（2026-12-10 から。CI_POLICY.md の「Dependabot のバージョン更新は使わない」に対する、このリポジトリだけの例外）

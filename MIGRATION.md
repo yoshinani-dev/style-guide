@@ -85,7 +85,7 @@ v1 で `no-restricted-imports` の禁止ライブラリを追加していた場�
 }
 ```
 
-v2 の base 設定は `"types": []` を明示しています（TypeScript 7 の既定値に合わせるため）。`@types/node` などのグローバルな型定義を使っている場合は、`types` で指定してください。
+v2 の base 設定は `"types": []` を明示しています（TypeScript 6 以降の既定値と同じです）。`@types/node` などのグローバルな型定義を使っている場合は、`types` で指定してください。
 
 v1 の `typescript/nextjs` は `types` に `vitest/importMeta` を指定していましたが、v2 の `typescript/next` では外しました（vitest を入れていないプロジェクトで型エラーになるため）。vitest の in-source testing（`import.meta.vitest`）を使っている場合は、`types` に `vitest/importMeta`（Vite+ を使う場合は `vite-plus/test/importMeta`）を追加してください。
 
@@ -187,7 +187,7 @@ v1 で検出されなかったものが新たに検出されることがあり�
 
 ### TypeScript
 
-- **TypeScript 7 に対応しました。** TypeScript 5 / 6 / 7 をサポートしています。v1 では typescript-eslint が TypeScript 7 に未対応だったため使えませんでしたが、v2 の型情報を使う lint は `tsrs` で動くため、TypeScript のバージョンに依存しません。
+- **TypeScript 7 に対応し、TypeScript 5 の対応をやめました。** TypeScript 6 / 7 をサポートしています。TypeScript 5 を使っている場合は、6 以降に上げてください。v1 では typescript-eslint が TypeScript 7 に未対応だったため使えませんでしたが、v2 の型情報を使う lint は `tsrs` で動くため、TypeScript のバージョンに依存しません。
 - **base 設定で `"types": []` を明示しました。** `@types/node` などのグローバルな型定義が自動で読み込まれなくなるため、必要な場合は `types` で指定してください（[手順 4](#4-tsconfig-を更新する)）。
 
 ## Effect を使う場合

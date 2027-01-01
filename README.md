@@ -357,7 +357,7 @@ rules: {
 TypeScript の Effect あり版（`typescript/effect` など）では、次の 3 点が追加されます。
 
 - `compilerOptions.plugins` に `{ "name": "@effect/language-service", "diagnostics": false }` を追加します。診断は oxlint 側で出すため、エディターで二重に表示されないよう LSP 側の診断は切っています。
-- エディターで Effect の LSP を TypeScript 7 と一緒に使う場合は、`effect-tsgo patch --typescript` で TypeScript 本体にパッチを当てる必要があります。対応している TypeScript のバージョンは `@effect/tsgo` によって決まっています（0.64.1 では 7.1 系のみ）。oxlint の Effect ルールは TypeScript のバージョンに関係なく動きます。
+- エディターで Effect の LSP を TypeScript 7 と一緒に使う場合は、`effect-tsgo patch --typescript` で TypeScript 本体にパッチを当てる必要があります。対応している TypeScript のバージョンは `@effect/tsgo` によって決まっています（0.81.1 では 7.0.2 や 7.1.2 など）。oxlint の Effect ルールは TypeScript のバージョンに関係なく動きます。
 - 同じプラグインの `brandedSchemaClasses` を `["Class", "Error", "Opaque"]` にします。`effecttsgo/schema-class-missing-brand` は、`_tag` で区別できない `Schema.Class` / `Schema.Error` / `Schema.Opaque` だけにブランドを求め、`Schema.TaggedClass` / `Schema.TaggedError` は対象にしません。oxlint もこの指定を `tsconfig.json` から読むので、Effect あり版の tsconfig を `extends` してください。`compilerOptions.plugins` を自分で書くと置き換わるため、その場合はこの指定も書きます。
 - `exactOptionalPropertyTypes: true` を有効にします。Effect Schema の型が正確になります。ライブラリの型と相性が悪い場合は、プロジェクト側の `tsconfig.json` で `false` に上書きしてください。
 
@@ -401,7 +401,7 @@ Effect あり版の違いは[Effect-TS](#effect-ts)を参照してください�
 ```
 
 > [!NOTE]
-> base 設定は `"types": []` を明示しています（TypeScript 7 の既定値に合わせ、TypeScript 5 / 6 / 7 で挙動を揃えるため）。そのため `@types/node` などのグローバルな型定義は自動では読み込まれません。必要な場合は利用側の `tsconfig.json` で指定してください。`next` などのほかの設定も同じです。
+> base 設定は `"types": []` を明示しています（TypeScript 6 以降の既定値と同じです）。そのため `@types/node` などのグローバルな型定義は自動では読み込まれません。必要な場合は利用側の `tsconfig.json` で指定してください。`next` などのほかの設定も同じです。
 
 ```json
 {
@@ -416,7 +416,7 @@ vitest の in-source testing（`import.meta.vitest`）を使う場合は、`type
 
 ### TypeScript のバージョンについて
 
-- TypeScript 5 / 6 / 7（ネイティブ実装）をサポートしています。各共有設定がすべてのバージョンで有効であることを `pnpm verify:ts-versions` で検証しています。
+- TypeScript 6 / 7（ネイティブ実装）をサポートしています。TypeScript 5 には対応していません。各共有設定が両方のバージョンで有効であることを、`pnpm test:tsconfig`（7）と `pnpm verify:ts-versions`（6）で検証しています。
 - 型情報を使う lint は tsrs（TypeScript 7 の型チェッカーを Rust に移植したもの）で動くため、プロジェクトに入れた TypeScript のバージョンには依存しません。
 
 ## commitlint
