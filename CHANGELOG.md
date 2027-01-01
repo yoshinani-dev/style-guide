@@ -1,5 +1,27 @@
 # @yoshinani/style-guide
 
+## 2.0.0-beta.2
+
+### Minor Changes
+
+- ed0c04f: feat: drop support for TypeScript 5
+
+  - **BREAKING**: the `typescript` peer dependency is now `^6 || ^7`. Upgrade to TypeScript 6 or later before moving from v1 to v2. The shared tsconfigs are unchanged.
+
+- f611e7d: feat: run type-aware rules on tsrs
+
+  - The type-aware rules now run on `tsrs`, the backend bundled with Vite+, instead of `oxlint-tsgolint`. `oxlint-tsgolint` is no longer supported or a peer dependency: remove it from your project, and with standalone oxlint install `tsrs` instead. Vite+ projects should not install `tsrs` directly.
+  - The minimum versions now follow the ones bundled with Vite+ 1.12.0 (oxlint 1.99.0, oxfmt 0.84.0, tsrs 7.1.0). The minimum version of `@effect/tsgo` is 0.81.1.
+  - Effect configs: add `--tsrs` to the patch command (`effect-tsgo patch --oxlint --tsrs --no-typescript`). Without it, lint stops with `unknown rule: effecttsgo/...`. Keep `@effect/tsgo` in step with the oxlint and tsrs versions it supports.
+
+- 6795ffd: feat: restrict Prisma, Resend and t3-env
+
+  - `@prisma/*`: point to Drizzle ORM. The message for `typeorm` no longer suggests Prisma.
+  - `resend`: point to Cloudflare Email Service.
+  - `@t3-oss/env-nextjs`: point to `@nakanoaas/next-effect-env`, in the Effect configs only.
+
+  Use `allow` in `restrictImports` to keep using one of them.
+
 ## 2.0.0-beta.1
 
 ### Minor Changes
