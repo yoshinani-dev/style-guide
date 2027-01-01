@@ -34,7 +34,7 @@ pnpm test:tsconfig  # 共有 tsconfig で tests/fixtures/typescript/ をコン�
 - Effect あり版の fixture は、`effect-tsgo oxlint` 経由で実行されます（`node_modules` の oxlint は書き換えません）。
 - 設定は `src/` に TypeScript で書きます。`vp pack` で `dist/` に `.mjs` と型定義（`.d.mts`）が出力されます。`package.json` の `exports` は `vp pack` が自動で生成します（`src/oxlint/next.ts` は `@yoshinani/style-guide/oxlint/next`、`src/oxfmt/index.ts` は `@yoshinani/style-guide/oxfmt` になります）。生成された `package.json` の変更もコミットしてください。
 - フォーマット・lint・ビルド・テストの設定は、すべて `vite.config.ts` にまとまっています。
-- devDependencies の `oxlint` / `oxlint-tsgolint` / `@oxlint/plugins` は、`vite-plus` が同梱しているバージョン（`vp toolchain` で確認できます）と揃えてください。揃っていないとテストが失敗します。
+- devDependencies の `oxfmt` / `oxlint` / `tsrs` / `@oxlint/plugins` は、`vite-plus` が同梱しているバージョン（`vp toolchain` で確認できます）と揃えてください。揃っていないとテストが失敗します。
 
 ## コミットとリリースバージョン管理
 

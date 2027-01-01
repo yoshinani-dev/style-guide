@@ -22,6 +22,8 @@ const execFileAsync = promisify(execFile)
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const oxlintBin = path.join(root, "node_modules", ".bin", "oxlint")
 // effecttsgo プラグインは Effect 版の oxlint でしか動かないため、node_modules を書き換えずに済むラッパー経由で実行する
+// --tsrs-lint を付けないと、oxlint-tsgolint が見つかったときにそちらが使われる。
+// 親ディレクトリの node_modules も探すため、本体のチェックアウトの中に worktree を作っていると古いものを拾うことがある
 const effectTsgoBin = path.join(root, "node_modules", ".bin", "effect-tsgo")
 
 // vp test の中では VP_VERSION が設定され、子プロセスの oxlint が vite.config.ts の
@@ -48,7 +50,7 @@ async function lintFixtures(
 ): Promise<Map<string, Diagnostic[]>> {
   const dir = path.join("tests", "fixtures", variant)
   const [bin, ...prefix] = effect
-    ? [effectTsgoBin, "oxlint", "--type-aware"]
+    ? [effectTsgoBin, "--tsrs-lint", "oxlint", "--type-aware"]
     : [oxlintBin]
   const stdout = await execFileAsync(
     bin,
@@ -92,7 +94,7 @@ describe("toolchain", () => {
       }
     const pkg = await readJson("package.json")
     const vitePlus = await readJson("node_modules/vite-plus/package.json")
-    for (const name of ["oxlint", "oxlint-tsgolint", "@oxlint/plugins"]) {
+    for (const name of ["oxfmt", "oxlint", "tsrs", "@oxlint/plugins"]) {
       expect({ [name]: pkg.devDependencies?.[name] }).toEqual({
         [name]: vitePlus.dependencies?.[name]?.replace(/^=/u, ""),
       })
@@ -225,7 +227,7 @@ describe("oxlint で読み込める", () => {
       `import config from ${JSON.stringify(configUrl.href)}\nexport default { extends: [config] }\n`,
     )
     const [bin, ...prefix] = variant.endsWith("-effect")
-      ? [effectTsgoBin, "oxlint", "--type-aware"]
+      ? [effectTsgoBin, "--tsrs-lint", "oxlint", "--type-aware"]
       : [oxlintBin]
     // 違反や設定の読み込み失敗があると終了コードが 0 以外になり、reject される
     const { stdout } = await execFileAsync(

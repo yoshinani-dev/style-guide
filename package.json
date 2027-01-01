@@ -65,25 +65,26 @@
     "@changesets/cli": "^3.0.0",
     "@commitlint/cli": "^20.5.3",
     "@commitlint/types": "^20.5.0",
-    "@effect/tsgo": "^0.80.0",
-    "@oxlint/plugins": "1.89.0",
+    "@effect/tsgo": "^0.81.1",
+    "@oxlint/plugins": "1.99.0",
     "@types/node": "^24.19.2",
     "@types/react": "^19.3.0",
     "effect": "^4.1.1",
     "husky": "^9.1.7",
-    "oxlint": "1.100.0",
-    "oxlint-tsgolint": "7.0.2004",
+    "oxfmt": "0.84.0",
+    "oxlint": "1.99.0",
+    "tsrs": "7.1.0",
     "typescript": "5.9.3",
     "vite-plus": "1.12.0"
   },
   "peerDependencies": {
     "@commitlint/cli": "^20",
-    "@effect/tsgo": ">=0.64.1",
-    "oxfmt": ">=0.74.0",
-    "oxlint": ">=1.89.0",
-    "oxlint-tsgolint": ">=7.0.2004",
+    "@effect/tsgo": ">=0.81.1",
+    "oxfmt": ">=0.84.0",
+    "oxlint": ">=1.99.0",
+    "tsrs": ">=7.1.0",
     "typescript": "^5 || ^6 || ^7",
-    "vite-plus": ">=1.4.0"
+    "vite-plus": ">=1.12.0"
   },
   "peerDependenciesMeta": {
     "@effect/tsgo": {
@@ -95,7 +96,7 @@
     "oxlint": {
       "optional": true
     },
-    "oxlint-tsgolint": {
+    "tsrs": {
       "optional": true
     },
     "vite-plus": {

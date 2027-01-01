@@ -11,7 +11,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ```sh
 mise install        # install Node 24 + pnpm 10 (versions pinned in mise.toml)
 pnpm install
-pnpm check          # vp check — format + lint + type check (tsgolint) (CI)
+pnpm check          # vp check — format + lint + type check (tsrs) (CI)
 pnpm check:fix      # vp check --fix
 pnpm build          # vp pack — build src/ into dist/ (also runs on prepack)
 pnpm test           # vp pack && vp test — runs oxlint against tests/fixtures/* using dist/ (CI)
@@ -33,7 +33,7 @@ pnpm changeset      # record a version bump; required for any user-facing change
 - `library.ts` — `base` + node globals.
 - `react-library.ts` — `base` + `rules/react.ts` + browser/service-worker globals.
 - `next.ts` — `base` + `rules/react.ts` + every rule of oxlint's `nextjs` plugin as `error`. oxlint has no per-plugin presets; all `nextjs` rules are in the `correctness` category, so adding the plugin on top of base's `correctness: "error"` enables them. A test compares `oxlint --rules` with `oxlint --print-config` and fails if any `nextjs/*` rule is not `deny` (e.g. a future rule in another category), App Router overrides (special files need a default export; image-generation files may use `<img>`), browser + node globals.
-- `*-effect.ts` (`base-effect`, `library-effect`, `react-library-effect`, `next-effect`) — the matching entry point + `rules/effect.ts`, which pulls in `@effect/tsgo`'s `recommended` oxlint preset (Effect v4 only) and turns off `effecttsgo/unstable-api-usage` in test files. `effecttsgo` is not a stock oxlint plugin: it only loads under an Effect-patched oxlint (`effect-tsgo patch --oxlint --no-typescript`) or via `effect-tsgo oxlint`, so the tests run the Effect fixtures through that wrapper. `@effect/tsgo` pins the oxlint / oxlint-tsgolint versions it supports — keep them in step (dependabot groups them).
+- `*-effect.ts` (`base-effect`, `library-effect`, `react-library-effect`, `next-effect`) — the matching entry point + `rules/effect.ts`, which pulls in `@effect/tsgo`'s `recommended` oxlint preset (Effect v4 only) and turns off `effecttsgo/unstable-api-usage` in test files. `effecttsgo` is not a stock oxlint plugin: it only loads under an Effect-patched oxlint (`effect-tsgo patch --oxlint --tsrs --no-typescript`; without `--tsrs` the tsrs backend fails with `unknown rule: effecttsgo/...`) or via `effect-tsgo oxlint`, so the tests run the Effect fixtures through that wrapper. `@effect/tsgo` pins the oxlint / tsrs versions it supports — keep them in step (dependabot groups them). `effect-tsgo` switches to `oxlint-tsgolint` (and rejects unsupported versions) whenever one is resolvable, including from a parent directory's `node_modules`, so the tests pass `--tsrs-lint`.
 - `rules/react.ts` — React rule block (oxlint's `react` plugin includes the react-hooks rules), shared by `react-library.ts` and `next.ts`.
 - `rules/restricted-imports.ts` — the banned-library lists and `restrictImports({ paths, patterns })`, which returns the rule setting with a consumer's additions appended (oxlint replaces rule options instead of merging). `base.ts` uses it too. `effect: true` adds `effectRestrictedImportPaths` (valibot, pino, ... — things Effect covers itself; on by default in the `*-effect` configs via `rules/effect.ts`), and `allow` removes entries from the shared lists.
 - `rules/vite-plus.ts` — an opt-in override (`vite-plus/prefer-vite-plus-imports`) for Vite+ projects. No shared config includes it, because the plugin only resolves where `vite-plus` is installed.
@@ -43,7 +43,7 @@ Composition gotchas (verified against oxlint 1.89 / 1.90): `extends` only carrie
 
 `no-restricted-imports` encodes the org's **opinionated tech-stack choices**: e.g. zod/yup/joi → Effect Schema or valibot, lodash → remeda, axios → fetch, moment/dayjs → date-fns, MUI/emotion → shadcn+Tailwind, jest → vitest, redux/recoil → zustand/jotai. When adding library bans, follow this existing pattern in `rules/restricted-imports.ts` (name with a Japanese `message` pointing to the preferred alternative).
 
-Type-aware rules run through `oxlint-tsgolint` (typescript-go), so consumers need dependencies installed and a resolvable `tsconfig.json`.
+Type-aware rules run through `tsrs` (the Rust port of the TypeScript 7 checker, bundled with Vite+; `oxlint-tsgolint` is not supported), so consumers need dependencies installed and a resolvable `tsconfig.json`.
 
 ## Other configs
 
@@ -53,7 +53,7 @@ Type-aware rules run through `oxlint-tsgolint` (typescript-go), so consumers nee
 
 ## Vite+ and tool versions
 
-Consumers can use the configs either from a Vite+ `vite.config.ts` (`fmt` / `lint` blocks) or with standalone oxfmt / oxlint config files — README documents both. Vite+ pins exact oxlint / oxfmt / oxlint-tsgolint versions, and the repo's devDependencies `oxlint`, `oxlint-tsgolint` and `@oxlint/plugins` are pinned to the same versions (a test fails if they drift), so the standalone tests and `vp check` exercise one toolchain. `oxfmt`, `oxlint`, `oxlint-tsgolint` and `vite-plus` are optional peers.
+Consumers can use the configs either from a Vite+ `vite.config.ts` (`fmt` / `lint` blocks) or with standalone oxfmt / oxlint config files — README documents both. Vite+ pins exact oxlint / oxfmt / tsrs versions, and the repo's devDependencies `oxfmt`, `oxlint`, `tsrs` and `@oxlint/plugins` are pinned to the same versions (a test fails if they drift), so the standalone tests and `vp check` exercise one toolchain. `oxfmt`, `oxlint`, `tsrs` and `vite-plus` are optional peers; their minimums follow the versions bundled with the minimum `vite-plus`.
 
 ## Release flow
 

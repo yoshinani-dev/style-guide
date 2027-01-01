@@ -41,7 +41,7 @@ Node.js 22.18 以上が必要です。oxfmt と oxlint の設定ファイル（`
 
 oxfmt / oxlint の設定は、次の 2 通りの使い方ができます。
 
-- **[Vite+](https://viteplus.dev/) を使う**：`vite.config.ts` の `fmt` / `lint` ブロックで共有設定を読み込みます。oxfmt・oxlint・oxlint-tsgolint は Vite+ に同梱されているため、個別のインストールは不要です。
+- **[Vite+](https://viteplus.dev/) を使う**：`vite.config.ts` の `fmt` / `lint` ブロックで共有設定を読み込みます。oxfmt・oxlint・tsrs（型情報を使うルールの実行に使います）は Vite+ に同梱されているため、個別のインストールは不要です。
 - **oxfmt / oxlint を単体で使う**：`oxfmt.config.ts` / `oxlint.config.ts` で共有設定を読み込みます（[oxfmt](#oxfmt)、[oxlint](#oxlint) の節を参照）。
 
 ## Vite+ で使う場合
@@ -72,7 +72,7 @@ export default defineConfig({
 
 - `vp check` で、フォーマット・lint・型チェックをまとめて実行できます（`typeCheck: true` のとき）。
 - 利用できる oxlint の設定は [oxlint](#oxlint) の節と同じです。Effect あり版を使う場合は [Effect-TS](#effect-ts) の節も参照してください。
-- Vite+ 1.4.0 以上に対応しています。Vite+ が同梱する oxlint / oxfmt のバージョンで動作を確認しています。
+- Vite+ 1.12.0 以上に対応しています。Vite+ が同梱する oxlint / oxfmt / tsrs のバージョンで動作を確認しています。
 - `vite` / `vitest` を直接 import せず、Vite+ に同梱されたものを使うようにするには、`oxlint/rules/vite-plus` を `overrides` に追加します。
 
   ```ts
@@ -83,9 +83,10 @@ export default defineConfig({
   ```
 
 - Vite+ 一式（`vite-plus`、catalog の別名で指定した `vite`、`vitest`、Effect を使う場合は `@effect/tsgo`）は、まとめて更新してください。
-  - `vite-plus` は oxlint などを固定の版で同梱し、`@effect/tsgo` は対応する oxlint の版が決まっています。片方だけを上げると、Effect のルールが動かなくなることがあります。対応する版は `@effect/tsgo` の README の表で確かめてください。
+  - `vite-plus` は oxlint や tsrs を固定の版で同梱し、`@effect/tsgo` は対応する oxlint / tsrs の版が決まっています。片方だけを上げると、Effect のルールが動かなくなることがあります。対応する版は `@effect/tsgo` の README の表で確かめてください。
   - `vite: npm:@voidzero-dev/vite-plus-core@...` のように別名で指定した `vite` は、Dependabot が更新せず、古い版のまま残ることがあります。この 4 つを Dependabot の `ignore` に入れ、手動で揃えて上げるのが確実です。
 
+- `tsrs` は Vite+ に同梱されているので、プロジェクトに直接入れないでください。別の版が混ざると、`@effect/tsgo` がエラーで止まることがあります。
 - Vite+ は `oxlint.config.ts` / `oxfmt.config.ts` との併用を推奨していません。Vite+ を使う場合は `vite.config.ts` にまとめてください。
 
 ## oxfmt
@@ -158,10 +159,10 @@ VSCodeでフォーマッターとしてoxfmtを利用する場合は、まず[Ox
 
 ## oxlint
 
-リンターには [oxlint](https://oxc.rs/docs/guide/usage/linter.html) を使います。型情報を使うルールのために `oxlint-tsgolint` も必要です。ここでは oxlint を単体で使う方法を説明します（Vite+ を使う場合は [Vite+ で使う場合](#vite-で使う場合) を参照してください）。
+リンターには [oxlint](https://oxc.rs/docs/guide/usage/linter.html) を使います。型情報を使うルールのために [tsrs](https://github.com/oxc-project/tsrs)（TypeScript の型チェッカーの Rust 版）も必要です。ここでは oxlint を単体で使う方法を説明します（Vite+ を使う場合は [Vite+ で使う場合](#vite-で使う場合) を参照してください）。
 
 ```sh
-pnpm add -w -D oxlint oxlint-tsgolint
+pnpm add -w -D oxlint tsrs
 ```
 
 利用できる設定は以下の通りです。
@@ -187,7 +188,8 @@ export default defineConfig({
 
 - 共有設定にも `options.typeAware: true` を入れていますが、oxlint のドキュメント上はルート設定でのみ有効とされているため、ルート設定にも書いてください。
 - 型情報を使うルールは、依存パッケージをインストールし、`tsconfig.json` が解決できる状態で動きます。
-- `oxlint-tsgolint` は oxlint を実行するディレクトリの `node_modules` から探されます。モノレポではルートにインストールしてください。
+- `tsrs` は oxlint を実行するディレクトリの `node_modules` から探されます。モノレポではルートにインストールしてください。
+- oxlint 1.99.0 以上、tsrs 7.1.0 以上に対応しています。`oxlint-tsgolint` には対応していません。入っている場合は削除してください。
 
 Next.js アプリでは `oxlint/next` を使います。React のルールに加えて、oxlint の `nextjs` プラグインのルールをすべて有効にしています。App Router の特殊ファイル（`page` / `layout` など）は default export が必須で、画像生成ファイル（`opengraph-image` など）では `<img>` を使えます。
 
@@ -280,11 +282,13 @@ Effect のルール（`effecttsgo` プラグイン）は oxlint 標準ではな�
 
   ```json
   "scripts": {
-    "prepare": "effect-tsgo patch --oxlint --no-typescript"
+    "prepare": "effect-tsgo patch --oxlint --tsrs --no-typescript"
   }
   ```
 
-- `node_modules` を書き換えずに、ラッパー経由で実行する
+  `--tsrs` を付けないと、tsrs が Effect のルールを認識できず、`unknown rule: effecttsgo/...` で lint が止まります。
+
+- `node_modules` を書き換えずに、ラッパー経由で実行する（Vite+ を使っている場合は `effect-tsgo vp check` / `effect-tsgo vp lint`）
 
   ```json
   "scripts": {
@@ -319,7 +323,10 @@ overrides: [
 
 注意点：
 
-- `@effect/tsgo` が対応している oxlint / oxlint-tsgolint のバージョンは決まっています（`@effect/tsgo` 0.64.1 では oxlint 1.88.0〜1.90.0、oxlint-tsgolint 7.0.2004〜7.0.2005）。oxlint だけを先に上げず、`@effect/tsgo` と揃えて更新してください。
+- `@effect/tsgo` が対応している oxlint / tsrs のバージョンは決まっています（`@effect/tsgo` 0.81.1 では oxlint 1.98.0〜1.100.0、tsrs 7.1.0-rc.5 と 7.1.0）。対応していない版が入っていると、エラーで止まります。
+  - Vite+ を使う場合は、`vite-plus` と `@effect/tsgo` を揃えて更新してください。Vite+ 1.12.0（oxlint 1.99.0、tsrs 7.1.0）と `@effect/tsgo` 0.81.1 の組み合わせで動作を確認しています。
+  - oxlint を単体で使う場合は、`oxlint` と `tsrs` を対応している版に固定し、`@effect/tsgo` と揃えて更新してください。
+  - `oxlint-tsgolint` が残っていると、tsrs ではなくそちらが使われたり、版が対応していないというエラーで止まったりします。親ディレクトリの `node_modules` にあるものも対象です（リポジトリの中に git worktree を作っている場合など）。削除できないときは、`effect-tsgo --tsrs-lint vp check` のように `--tsrs-lint` を付けて実行してください。
 - `@effect/vitest` の `it` などに対する `effecttsgo/unstable-api-usage` は、テストファイル（`*.test.*` / `*.spec.*`）では無効にしています。
 - Promise の await し忘れは引き続き `no-floating-promises` が、Effect の実行し忘れは `effecttsgo/floating-effect` が検出します。
 
@@ -410,7 +417,7 @@ vitest の in-source testing（`import.meta.vitest`）を使う場合は、`type
 ### TypeScript のバージョンについて
 
 - TypeScript 5 / 6 / 7（ネイティブ実装）をサポートしています。各共有設定がすべてのバージョンで有効であることを `pnpm verify:ts-versions` で検証しています。
-- 型情報を使う lint は `oxlint-tsgolint`（typescript-go を内蔵）で動くため、プロジェクトに入れた TypeScript のバージョンには依存しません。
+- 型情報を使う lint は tsrs（TypeScript 7 の型チェッカーを Rust に移植したもの）で動くため、プロジェクトに入れた TypeScript のバージョンには依存しません。
 
 ## commitlint
 

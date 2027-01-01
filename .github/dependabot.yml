@@ -22,14 +22,14 @@ updates:
           - "minor"
           - "patch"
       # Oxc（oxfmt / oxlint）関連
-      # vite-plus は oxlint / oxfmt / oxlint-tsgolint を固定バージョンで同梱し、@effect/tsgo は対応する oxlint の
+      # vite-plus は oxlint / oxfmt / tsrs を固定バージョンで同梱し、@effect/tsgo は対応する oxlint / tsrs の
       # バージョンが決まっているため、すべて同じグループで更新する
       oxc-dependencies:
         patterns:
           - "oxfmt"
           - "oxlint"
-          - "oxlint-*"
           - "@oxlint/*"
+          - "tsrs"
           - "@effect/tsgo"
           - "effect"
           - "vite-plus"
